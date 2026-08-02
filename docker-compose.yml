@@ -25,6 +25,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      DB_DRIVER: postgres
       DATABASE_URL: postgres://runner:runner@db:5432/runner_circle
       JWT_SECRET: troque-esse-segredo-em-producao
       JWT_EXPIRES_IN: 7d

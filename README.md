@@ -78,7 +78,31 @@ Algumas decisões de design que valem a leitura:
 
 ## 🚀 Como rodar
 
-### Opção 1 — Docker (um comando)
+> 💡 Esta é a branch **`sqlite`**: por padrão o backend roda **sem Docker e sem
+> Postgres**, usando um arquivo SQLite local. O Postgres/Docker continua
+> disponível como opção (`DB_DRIVER=postgres`).
+
+### Opção 1 — Sem Docker (SQLite) — recomendado para desenvolvimento
+
+Pré-requisito: só **Node 22+**. Nenhum banco pra instalar.
+
+```bash
+# 1. Instale as dependências
+npm install
+
+# 2. Popule o banco (cria o arquivo runner-circle.sqlite e semeia os dados)
+npm run seed
+
+# 3. Suba em modo watch
+npm run start:dev
+```
+
+Pronto: API em <http://localhost:3000> e Swagger em <http://localhost:3000/docs>.
+O schema é criado automaticamente (TypeORM `synchronize`) — não precisa de
+migrations. Pra zerar tudo, apague o arquivo `runner-circle.sqlite` e rode
+`npm run seed` de novo.
+
+### Opção 2 — Docker (Postgres)
 
 Pré-requisito: [Docker](https://www.docker.com/) com Compose.
 
@@ -86,30 +110,19 @@ Pré-requisito: [Docker](https://www.docker.com/) com Compose.
 docker compose up --build
 ```
 
-Isso sobe o Postgres, roda as migrations, aplica o seed e inicia a API. Pronto:
+Sobe o Postgres, roda as migrations, aplica o seed e inicia a API (mesma URL).
+Derrubar: `docker compose down` (ou `down -v` pra zerar o banco). O compose já
+define `DB_DRIVER=postgres`.
 
-- API: <http://localhost:3000>
-- Swagger: <http://localhost:3000/docs>
+### Opção 3 — Local com Postgres (sem Docker)
 
-Para derrubar (mantendo os dados): `docker compose down`.
-Para zerar o banco também: `docker compose down -v`.
-
-### Opção 2 — Local (desenvolvimento)
-
-Pré-requisitos: Node 22+ e um Postgres acessível.
+Node 22+ e um Postgres acessível. Configure `.env` com `DB_DRIVER=postgres` e
+`DATABASE_URL`, então:
 
 ```bash
-# 1. Instale as dependências
 npm install
-
-# 2. Configure o ambiente
-cp .env.example .env   # ajuste DATABASE_URL etc. se precisar
-
-# 3. Rode migrations e seed
-npm run migration:run
+npm run migration:run   # aplica o schema
 npm run seed
-
-# 4. Suba em modo watch
 npm run start:dev
 ```
 
@@ -120,7 +133,9 @@ Veja [`.env.example`](./.env.example). As principais:
 | Variável | Descrição | Exemplo |
 |----------|-----------|---------|
 | `PORT` | Porta HTTP | `3000` |
-| `DATABASE_URL` | Conexão Postgres | `postgres://runner:runner@localhost:5432/runner_circle` |
+| `DB_DRIVER` | `sqlite` (padrão) ou `postgres` | `sqlite` |
+| `SQLITE_PATH` | Arquivo do banco (quando `sqlite`) | `runner-circle.sqlite` |
+| `DATABASE_URL` | Conexão Postgres (quando `postgres`) | `postgres://runner:runner@localhost:5432/runner_circle` |
 | `JWT_SECRET` | Segredo do JWT | `troque-em-producao` |
 | `JWT_EXPIRES_IN` | Validade do token | `7d` |
 | `API_BASE_URL` | URL pública (monta URLs de upload) | `http://localhost:3000` |

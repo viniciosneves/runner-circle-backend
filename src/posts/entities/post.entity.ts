@@ -30,7 +30,8 @@ export class Post {
   @Column({ type: 'int' })
   durationSeconds: number;
 
-  @Column({ type: 'enum', enum: ['walking', 'running'] })
+  // simple-enum: portável entre SQLite (varchar) e Postgres.
+  @Column({ type: 'simple-enum', enum: ['walking', 'running'] })
   type: WorkoutType;
 
   /** Canônico em metros (o front converte km↔m). */

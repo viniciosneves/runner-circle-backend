@@ -7,6 +7,12 @@
 /uploads/*
 !/uploads/.gitkeep
 
+# banco SQLite local (modo sem Docker)
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
 # Logs
 logs
 *.log
